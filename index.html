@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>♠️ CASINO BLACKJACK ♥️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f4c3a 0%, #1a5c4a 50%, #0f4c3a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #game-container {
+            background: radial-gradient(ellipse at center, #1e7a5f 0%, #0d3d2e 100%);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 1200px;
+            width: 100%;
+            border: 5px solid #d4af37;
+        }
+
+        #header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #title {
+            font-size: 48px;
+            color: #ffd700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7), 0 0 20px #ffd700; }
+            50% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7), 0 0 40px #ffd700; }
+        }
+
+        #balance {
+            font-size: 28px;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 30px;
+            border-radius: 15px;
+            display: inline-block;
+            border: 2px solid #ffd700;
+        }
+
+        .balance-amount {
+            color: #7fff00;
+            font-weight: bold;
+            text-shadow: 0 0 10px #7fff00;
+        }
+
+        #table {
+            background: #0a2818;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 3px solid #d4af37;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hand-section {
+            margin-bottom: 40px;
+        }
+
+        .hand-title {
+            font-size: 24px;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .score {
+            font-size: 32px;
+            color: #7fff00;
+            font-weight: bold;
+            text-shadow: 0 0 15px #7fff00;
+            margin-left: 15px;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            min-height: 180px;
+            align-items: center;
+        }
+
+        .card {
+            width: 120px;
+            height: 170px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: cardDeal 0.5s ease-out;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) rotate(2deg);
+        }
+
+        @keyframes cardDeal {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) rotate(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotate(0);
+            }
+        }
+
+        .card.hidden {
+            background: linear-gradient(135deg, #8b0000 0%, #ff0000 50%, #8b0000 100%);
+            color: white;
+        }
+
+        .card.hidden::after {
+            content: '🎴';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 64px;
+        }
+
+        .card.red {
+            color: #ff0000;
+        }
+
+        .card.black {
+            color: #000;
+        }
+
+        .card-top, .card-bottom {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .card-center {
+            font-size: 48px;
+            text-align: center;
+        }
+
+        .card-bottom {
+            text-align: right;
+            transform: rotate(180deg);
+        }
+
+        #betting-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #ffd700;
+        }
+
+        .betting-title {
+            font-size: 20px;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .chip-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .chip {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            border: 5px solid #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .chip:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .chip:active {
+            transform: scale(0.95);
+        }
+
+        .chip-10 {
+            background: radial-gradient(circle, #ff4444, #cc0000);
+            border-color: #880000;
+        }
+
+        .chip-25 {
+            background: radial-gradient(circle, #00cc00, #008800);
+            border-color: #004400;
+        }
+
+        .chip-50 {
+            background: radial-gradient(circle, #0088ff, #0055cc);
+            border-color: #003388;
+        }
+
+        .chip-100 {
+            background: radial-gradient(circle, #ffaa00, #ff8800);
+            border-color: #cc6600;
+        }
+
+        .chip-500 {
+            background: radial-gradient(circle, #ff00ff, #cc00cc);
+            border-color: #880088;
+        }
+
+        .chip span {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .chip-value {
+            font-size: 20px;
+        }
+
+        .current-bet {
+            text-align: center;
+            font-size: 24px;
+            color: #7fff00;
+            font-weight: bold;
+            text-shadow: 0 0 10px #7fff00;
+        }
+
+        #controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-deal {
+            background: linear-gradient(135deg, #00cc00, #00ff00);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-hit {
+            background: linear-gradient(135deg, #0088ff, #00ccff);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-stand {
+            background: linear-gradient(135deg, #ff8800, #ffaa00);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-double {
+            background: linear-gradient(135deg, #cc00cc, #ff00ff);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        #message {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 40px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        .win {
+            color: #00ff00;
+            animation: celebrate 1s ease-in-out;
+        }
+
+        .lose {
+            color: #ff0000;
+            animation: shake 0.5s;
+        }
+
+        .push {
+            color: #ffaa00;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2) rotate(-5deg); }
+            75% { transform: scale(1.2) rotate(5deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .dealer-area {
+            border-bottom: 3px dashed #d4af37;
+            padding-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            #game-container {
+                padding: 20px;
+            }
+
+            #title {
+                font-size: 32px;
+            }
+
+            .card {
+                width: 90px;
+                height: 130px;
+                padding: 10px;
+            }
+
+            .card-top, .card-bottom {
+                font-size: 20px;
+            }
+
+            .card-center {
+                font-size: 36px;
+            }
+
+            .chip {
+                width: 60px;
+                height: 60px;
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="header">
+            <div id="title">♠️ CASINO BLACKJACK ♥️</div>
+            <div id="balance">Баланс: $<span class="balance-amount" id="balance-amount">1000</span></div>
+        </div>
+
+        <div id="table">
+            <div class="hand-section dealer-area">
+                <div class="hand-title">
+                    🎩 ДИЛЕР <span class="score" id="dealer-score">0</span>
+                </div>
+                <div class="cards-container" id="dealer-cards"></div>
+            </div>
+
+            <div class="hand-section">
+                <div class="hand-title">
+                    👤 ВЫ <span class="score" id="player-score">0</span>
+                </div>
+                <div class="cards-container" id="player-cards"></div>
+            </div>
+        </div>
+
+        <div id="betting-section">
+            <div class="betting-title">💰 СДЕЛАЙТЕ СТАВКУ</div>
+            <div class="chip-container">
+                <div class="chip chip-10" onclick="addBet(10)">
+                    <span>$10</span>
+                </div>
+                <div class="chip chip-25" onclick="addBet(25)">
+                    <span>$25</span>
+                </div>
+                <div class="chip chip-50" onclick="addBet(50)">
+                    <span>$50</span>
+                </div>
+                <div class="chip chip-100" onclick="addBet(100)">
+                    <span>$100</span>
+                </div>
+                <div class="chip chip-500" onclick="addBet(500)">
+                    <span>$500</span>
+                </div>
+            </div>
+            <div class="current-bet">Текущая ставка: $<span id="current-bet">0</span></div>
+        </div>
+
+        <div id="controls">
+            <button class="btn btn-deal" id="btn-deal" onclick="dealCards()">РАЗДАТЬ</button>
+            <button class="btn btn-hit" id="btn-hit" onclick="hit()" disabled>ЕЩЁ</button>
+            <button class="btn btn-stand" id="btn-stand" onclick="stand()" disabled>СТОП</button>
+            <button class="btn btn-double" id="btn-double" onclick="doubleDown()" disabled>УДВОИТЬ</button>
+            <button class="btn btn-clear" onclick="clearBet()">СБРОС</button>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        let balance = 1000;
+        let currentBet = 0;
+        let deck = [];
+        let playerHand = [];
+        let dealerHand = [];
+        let gameInProgress = false;
+        let dealerHiddenCard = null;
+
+        const suits = ['♠️', '♥️', '♣️', '♦️'];
+        const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+        function createDeck() {
+            deck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    deck.push({ suit, value });
+                }
+            }
+            shuffleDeck();
+        }
+
+        function shuffleDeck() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function drawCard() {
+            if (deck.length === 0) {
+                createDeck();
+            }
+            return deck.pop();
+        }
+
+        function getCardValue(card) {
+            if (card.value === 'A') return 11;
+            if (['J', 'Q', 'K'].includes(card.value)) return 10;
+            return parseInt(card.value);
+        }
+
+        function calculateScore(hand) {
+            let score = 0;
+            let aces = 0;
+
+            for (let card of hand) {
+                score += getCardValue(card);
+                if (card.value === 'A') aces++;
+            }
+
+            while (score > 21 && aces > 0) {
+                score -= 10;
+                aces--;
+            }
+
+            return score;
+        }
+
+        function renderCard(card, isHidden = false) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card';
+            
+            if (isHidden) {
+                cardDiv.classList.add('hidden');
+                return cardDiv;
+            }
+
+            const isRed = card.suit === '♥️' || card.suit === '♦️';
+            cardDiv.classList.add(isRed ? 'red' : 'black');
+
+            cardDiv.innerHTML = `
+                <div class="card-top">${card.value}${card.suit}</div>
+                <div class="card-center">${card.suit}</div>
+                <div class="card-bottom">${card.value}${card.suit}</div>
+            `;
+
+            return cardDiv;
+        }
+
+        function updateDisplay() {
+            const dealerCards = document.getElementById('dealer-cards');
+            const playerCards = document.getElementById('player-cards');
+            
+            dealerCards.innerHTML = '';
+            playerCards.innerHTML = '';
+
+            // Дилер
+            for (let i = 0; i < dealerHand.length; i++) {
+                const isHidden = gameInProgress && i === 0;
+                dealerCards.appendChild(renderCard(dealerHand[i], isHidden));
+            }
+
+            // Игрок
+            for (let card of playerHand) {
+                playerCards.appendChild(renderCard(card));
+            }
+
+            // Очки
+            if (gameInProgress) {
+                const visibleDealerHand = dealerHand.slice(1);
+                document.getElementById('dealer-score').textContent = calculateScore(visibleDealerHand);
+            } else {
+                document.getElementById('dealer-score').textContent = calculateScore(dealerHand);
+            }
+            
+            document.getElementById('player-score').textContent = calculateScore(playerHand);
+            document.getElementById('balance-amount').textContent = balance;
+            document.getElementById('current-bet').textContent = currentBet;
+        }
+
+        function addBet(amount) {
+            if (gameInProgress) return;
+            
+            if (balance >= amount) {
+                currentBet += amount;
+                updateDisplay();
+            } else {
+                showMessage('Недостаточно средств!', 'lose');
+            }
+        }
+
+        function clearBet() {
+            if (!gameInProgress) {
+                currentBet = 0;
+                updateDisplay();
+            }
+        }
+
+        function dealCards() {
+            if (currentBet === 0) {
+                showMessage('Сделайте ставку!', 'lose');
+                return;
+            }
+
+            if (balance < currentBet) {
+                showMessage('Недостаточно средств!', 'lose');
+                return;
+            }
+
+            balance -= currentBet;
+            gameInProgress = true;
+            playerHand = [];
+            dealerHand = [];
+            
+            createDeck();
+
+            // Раздача карт
+            playerHand.push(drawCard());
+            dealerHand.push(drawCard());
+            playerHand.push(drawCard());
+            dealerHand.push(drawCard());
+
+            updateDisplay();
+            updateButtons();
+
+            // Проверка на Блэкджек
+            if (calculateScore(playerHand) === 21) {
+                setTimeout(() => stand(), 500);
+            }
+
+            showMessage('');
+        }
+
+        function hit() {
+            playerHand.push(drawCard());
+            updateDisplay();
+
+            const score = calculateScore(playerHand);
+            if (score > 21) {
+                endGame('bust');
+            } else if (score === 21) {
+                stand();
+            }
+        }
+
+        function stand() {
+            gameInProgress = false;
+            
+            // Дилер берёт карты
+            while (calculateScore(dealerHand) < 17) {
+                dealerHand.push(drawCard());
+            }
+
+            updateDisplay();
+            
+            const playerScore = calculateScore(playerHand);
+            const dealerScore = calculateScore(dealerHand);
+
+            if (dealerScore > 21) {
+                endGame('dealer-bust');
+            } else if (playerScore > dealerScore) {
+                endGame('win');
+            } else if (playerScore < dealerScore) {
+                endGame('lose');
+            } else {
+                endGame('push');
+            }
+        }
+
+        function doubleDown() {
+            if (balance < currentBet) {
+                showMessage('Недостаточно средств для удвоения!', 'lose');
+                return;
+            }
+
+            balance -= currentBet;
+            currentBet *= 2;
+            
+            hit();
+            
+            if (calculateScore(playerHand) <= 21) {
+                setTimeout(() => stand(), 800);
+            }
+        }
+
+        function endGame(result) {
+            gameInProgress = false;
+            updateButtons();
+
+            switch(result) {
+                case 'win':
+                    balance += currentBet * 2;
+                    showMessage('🎉 ВЫ ВЫИГРАЛИ! 🎉', 'win');
+                    break;
+                case 'dealer-bust':
+                    balance += currentBet * 2;
+                    showMessage('💥 ДИЛЕР ПЕРЕБОР! ВЫ ВЫИГРАЛИ! 💥', 'win');
+                    break;
+                case 'lose':
+                    showMessage('😢 ВЫ ПРОИГРАЛИ', 'lose');
+                    break;
+                case 'bust':
+                    showMessage('💥 ПЕРЕБОР! ВЫ ПРОИГРАЛИ', 'lose');
+                    break;
+                case 'push':
+                    balance += currentBet;
+                    showMessage('🤝 НИЧЬЯ', 'push');
+                    break;
+            }
+
+            currentBet = 0;
+            updateDisplay();
+
+            if (balance === 0) {
+                setTimeout(() => {
+                    alert('💸 Вы проиграли все деньги! Игра начинается заново.');
+                    balance = 1000;
+                    updateDisplay();
+                }, 1500);
+            }
+        }
+
+        function showMessage(text, type = '') {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = type;
+        }
+
+        function updateButtons() {
+            document.getElementById('btn-deal').disabled = gameInProgress;
+            document.getElementById('btn-hit').disabled = !gameInProgress;
+            document.getElementById('btn-stand').disabled = !gameInProgress;
+            document.getElementById('btn-double').disabled = !gameInProgress || playerHand.length !== 2 || balance < currentBet;
+        }
+
+        // Инициализация
+        createDeck();
+        updateDisplay();
+        updateButtons();
+    </script>
+</body>
+</html>
